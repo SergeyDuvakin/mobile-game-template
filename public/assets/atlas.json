@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "coin_0": {
+      "x": 31,
+      "y": 17,
+      "w": 8,
+      "h": 8
+    },
+    "coin_1": {
+      "x": 41,
+      "y": 17,
+      "w": 8,
+      "h": 8
+    },
+    "coin_2": {
+      "x": 51,
+      "y": 17,
+      "w": 8,
+      "h": 8
+    },
+    "coin_3": {
+      "x": 1,
+      "y": 33,
+      "w": 8,
+      "h": 8
+    },
+    "hero_idle_0": {
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 14
+    },
+    "hero_idle_1": {
+      "x": 15,
+      "y": 1,
+      "w": 12,
+      "h": 14
+    },
+    "hero_jump": {
+      "x": 29,
+      "y": 1,
+      "w": 12,
+      "h": 14
+    },
+    "hero_run_0": {
+      "x": 43,
+      "y": 1,
+      "w": 12,
+      "h": 14
+    },
+    "hero_run_1": {
+      "x": 1,
+      "y": 17,
+      "w": 12,
+      "h": 14
+    },
+    "rock_0": {
+      "x": 15,
+      "y": 17,
+      "w": 14,
+      "h": 14
+    }
+  },
+  "animations": {
+    "coin": [
+      "coin_0",
+      "coin_1",
+      "coin_2",
+      "coin_3"
+    ],
+    "hero_idle": [
+      "hero_idle_0",
+      "hero_idle_1"
+    ],
+    "hero_run": [
+      "hero_run_0",
+      "hero_run_1"
+    ],
+    "rock": [
+      "rock_0"
+    ]
+  },
+  "meta": {
+    "image": "atlas.png",
+    "size": {
+      "w": 64,
+      "h": 64
+    },
+    "padding": 1,
+    "palette": "tools/art/palette.hex",
+    "generatedBy": "tools/art/pack-atlas.mjs"
+  }
+}

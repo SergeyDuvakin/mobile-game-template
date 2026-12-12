@@ -1,0 +1,40 @@
+{
+  "name": "mobile-game-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Шаблон мобильных HTML5-игр (Vite + TS + Canvas + Game Feel + тесты + Telegram / Яндекс Игры)",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "art:placeholders": "node tools/art/make-placeholder-sprites.mjs",
+    "art:pack": "node tools/art/pack-atlas.mjs",
+    "art": "npm run art:placeholders && npm run art:pack",
+    "pack:yandex": "node tools/pack-yandex.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "lil-gui": "^0.21.0"
+  }
+}
