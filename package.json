@@ -17,7 +17,8 @@
     "art:pack": "node tools/art/pack-atlas.mjs",
     "art": "npm run art:placeholders && npm run art:pack",
     "pack:yandex": "node tools/pack-yandex.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e"
+    "check:budget": "node tools/check-budget.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run check:budget && npm run test:e2e"
   },
   "engines": {
     "node": ">=20"

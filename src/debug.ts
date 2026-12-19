@@ -1,6 +1,7 @@
 /**
  * Отладка и тест-хуки.
  * - ?debug=1 — живая панель тюнинга (lil-gui грузится лениво, обычным игрокам не мешает)
+ * - ?grid=1 — debug-оверлей (сетка, хитбоксы, FPS)
  * - ?e2e=1 — window.__GAME__ для Playwright
  * - ?level=N ?speed=X ?seed=N ?bot=1 ?platform=telegram|yandex|web
  */
@@ -8,6 +9,7 @@ import type { GameConfig } from './config';
 
 export interface UrlFlags {
   debug: boolean;
+  grid: boolean;
   e2e: boolean;
   bot: boolean;
   level: number;
@@ -30,6 +32,7 @@ export function parseUrlFlags(search: string): UrlFlags {
   const plat = p.get('platform');
   return {
     debug: on('debug'),
+    grid: on('grid'),
     e2e: on('e2e'),
     bot: on('bot'),
     level: Number.isFinite(level) && level >= 1 ? clamp(Math.floor(level), 1, 99) : 1,
@@ -93,17 +96,29 @@ function addControls(folder: Folder, obj: Record<string, unknown>): void {
   }
 }
 
+export interface DebugPanelHooks {
+  copyBugReport(): string;
+  gridOn: boolean;
+  setGrid(on: boolean): void;
+}
+
 /** Живая панель тюнинга: крутите числа на телефоне → «Copy JSON» → отдайте агенту в src/config.ts */
-export async function mountDebugPanel(cfg: GameConfig, defaults: GameConfig): Promise<void> {
+export async function mountDebugPanel(cfg: GameConfig, defaults: GameConfig, hooks?: DebugPanelHooks): Promise<void> {
   const { default: GUI } = await import('lil-gui');
   const gui = new GUI({ title: 'Тюнинг (?debug=1)', width: 260 });
   addControls(gui as unknown as Folder, cfg as unknown as Record<string, unknown>);
   for (const f of gui.folders) f.close();
+  const flash = (ok: boolean) => {
+    gui.title(ok ? 'Скопировано ✓' : 'Не скопировалось ✗');
+    setTimeout(() => gui.title('Тюнинг (?debug=1)'), 1500);
+  };
   const actions = {
     copyJson: async () => {
-      const ok = await copyText(JSON.stringify(cfg, null, 2));
-      gui.title(ok ? 'Скопировано ✓' : 'Не скопировалось ✗');
-      setTimeout(() => gui.title('Тюнинг (?debug=1)'), 1500);
+      flash(await copyText(JSON.stringify(cfg, null, 2)));
+    },
+    copyBug: async () => {
+      const payload = hooks?.copyBugReport() ?? JSON.stringify({ config: cfg });
+      flash(await copyText(payload));
     },
     reset: () => {
       const fresh = JSON.parse(JSON.stringify(defaults)) as Record<string, Record<string, unknown>>;
@@ -113,5 +128,10 @@ export async function mountDebugPanel(cfg: GameConfig, defaults: GameConfig): Pr
     },
   };
   gui.add(actions, 'copyJson').name('📋 Copy JSON');
+  gui.add(actions, 'copyBug').name('📋 Copy Bug / State');
   gui.add(actions, 'reset').name('↺ Сбросить');
+  if (hooks) {
+    const grid = { on: hooks.gridOn };
+    gui.add(grid, 'on').name('Сетка / хитбоксы').onChange((v: boolean) => hooks.setGrid(v));
+  }
 }

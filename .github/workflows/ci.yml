@@ -30,8 +30,10 @@ jobs:
         run: npm run art:pack -- --strict
       - name: Build
         run: npm run build
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Bundle budget
+        run: npm run check:budget
+      - name: Install Playwright Chromium + WebKit
+        run: npx playwright install --with-deps chromium webkit
       - name: E2E mobile smoke
         run: npm run test:e2e
       - name: Upload screenshots & report

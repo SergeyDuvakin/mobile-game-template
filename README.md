@@ -10,7 +10,7 @@
 
 ```bash
 npm ci                 # зависимости
-npx playwright install chromium   # один раз, для e2e
+npx playwright install chromium webkit   # один раз, для e2e
 npm run dev            # http://localhost:5173 (и по IP в локальной сети — открывать с iPhone)
 ```
 
@@ -21,7 +21,8 @@ npm run dev            # http://localhost:5173 (и по IP в локальной
 | `npm run lint` | ESLint (в т.ч. запрет DOM в `sim/` и файлов > 400 строк) |
 | `npm test` | юнит-тесты Vitest (симуляция, детерминизм, бот, FX, сейвы) |
 | `npm run build` | сборка в `dist/` (относительные пути, без base64) |
-| `npm run test:e2e` | Playwright: мобильный smoke iPhone 11 (414×896) и 390×844 + скриншоты в `test-results/screens/` |
+| `npm run check:budget` | потолок `dist/` ≤ 2 MB и gzip JS ≤ 150 KB (lazy debug chunk отдельно) |
+| `npm run test:e2e` | Playwright: Chromium 414×896 / 390×844 + WebKit 390×844, хит-таргеты ≥ 44px, скриншоты в `test-results/screens/` |
 | `npm run check` | всё вышеперечисленное подряд — должно быть 100% зелёным |
 | `npm run art:pack` | PNG-кадры из `tools/art/frames/` → `public/assets/atlas.png/json + manifest.json` |
 | `npm run pack:yandex` | ZIP из `dist/` для загрузки в Яндекс Игры |
@@ -51,7 +52,9 @@ docs/              шаблон ТЗ
 
 ## Отладка на телефоне
 
-- `?debug=1` — панель тюнинга: крути физику прямо на iPhone, жми **📋 Copy JSON** и отправь JSON агенту.
+- `?debug=1` — панель тюнинга: крути физику прямо на iPhone, жми **📋 Copy JSON** и отправь JSON агенту. **📋 Copy Bug / State** копирует seed, tick, viewport, ошибки и последние 15 с ввода.
+- `?grid=1` — оверлей: px-сетка, safe-area, хитбоксы, тач-зоны, FPS.
+- Каждый PR получает Preview URL `https://<owner>.github.io/<repo>/pr-<номер>/` (и `?debug=1&grid=1`).
 - `?bot=1&speed=4` — бот играет сам (проверка баланса).
 - `?seed=42` — воспроизводимый забег; `?level=5` — старт с 5-го уровня.
 

@@ -1,6 +1,7 @@
 import type { GameConfig } from '../config';
 import type { ParticlePool } from '../fx/particles';
 import type { SimState } from '../sim/types';
+import { UI_TOKENS } from '../uiTokens';
 import { drawFrame, frameAt, type Atlas } from './atlas';
 import { PALETTE } from './palette';
 
@@ -72,16 +73,17 @@ function drawHero(ctx: CanvasRenderingContext2D, s: SimState, cfg: GameConfig, f
 
 function drawHud(ctx: CanvasRenderingContext2D, s: SimState): void {
   if (s.mode !== 'play') return;
-  ctx.font = 'bold 10px monospace';
+  const hud = UI_TOKENS.hud;
+  ctx.font = hud.font;
   ctx.textBaseline = 'top';
   ctx.fillStyle = PALETTE.ink;
-  ctx.fillText('ОЧКИ ' + s.score, 5, 5);
+  ctx.fillText(hud.scoreLabel + s.score, hud.padX + hud.shadowDx, hud.padY + hud.shadowDy);
   ctx.fillStyle = PALETTE.white;
-  ctx.fillText('ОЧКИ ' + s.score, 4, 4);
+  ctx.fillText(hud.scoreLabel + s.score, hud.padX, hud.padY);
   for (let i = 0; i < s.lives; i++) {
     ctx.fillStyle = PALETTE.red;
-    ctx.fillRect(4 + i * 9, 17, 7, 6);
+    ctx.fillRect(hud.padX + i * hud.lifeGap, hud.livesY, hud.lifeW, hud.lifeH);
   }
   ctx.fillStyle = PALETTE.white;
-  ctx.fillText('УР ' + s.level, 4, 27);
+  ctx.fillText(hud.levelLabel + s.level, hud.padX, hud.levelY);
 }

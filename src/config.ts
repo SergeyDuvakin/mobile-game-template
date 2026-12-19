@@ -78,6 +78,16 @@ export interface SimConfig {
   /** Клэмп кадра: после сворачивания вкладки игра не «телепортируется» */
   maxFrameDt: number;
 }
+export interface DebugConfig {
+  /** Сколько секунд ввода хранить в кольцевом буфере для баг-репорта */
+  replaySeconds: number;
+  /** Сколько последних runtime-ошибок класть в баг-репорт */
+  errorLogMax: number;
+  /** Шаг px-сетки debug-оверлея */
+  overlayGridPx: number;
+  /** Окно усреднения FPS на оверлее, мс */
+  fpsWindowMs: number;
+}
 export interface GameConfig {
   view: ViewConfig;
   hero: HeroConfig;
@@ -86,6 +96,7 @@ export interface GameConfig {
   rules: RulesConfig;
   fx: FxConfig;
   sim: SimConfig;
+  debug: DebugConfig;
 }
 
 export const defaultConfig: GameConfig = {
@@ -133,6 +144,7 @@ export const defaultConfig: GameConfig = {
     volume: 0.5,
   },
   sim: { hz: 60, maxFrameDt: 0.1 },
+  debug: { replaySeconds: 15, errorLogMax: 10, overlayGridPx: 16, fpsWindowMs: 500 },
 };
 
 export function cloneConfig(source: GameConfig = defaultConfig): GameConfig {

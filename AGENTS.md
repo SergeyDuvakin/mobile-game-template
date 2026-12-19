@@ -12,7 +12,7 @@
 2. Переименуй: `package.json → name`, `<title>` и тексты в `index.html`, `public/manifest.webmanifest`, `SAVE_KEY` в `src/save.ts`.
 3. Заполни `docs/GAME_SPEC.md` по шаблону `docs/GAME_SPEC_TEMPLATE.md` и **запости ТЗ последним сообщением в чате игры** (чтобы оно было видно сразу при открытии чата). При каждом изменении ТЗ — снова последним сообщением.
 4. `npm ci && npm run check` — всё зелёное ещё ДО первой строчки своей игры.
-5. Включи GitHub Pages: Settings → Pages → Source: **GitHub Actions**.
+5. Включи GitHub Pages: Settings → Pages → Source: **GitHub Actions** (прод из `main`). Для PR Preview workflow пушит сборку в ветку `gh-pages` в каталог `pr-<номер>/` — после первого превью можно открыть `https://<owner>.github.io/<repo>/pr-<номер>/`.
 
 ## 1. Принципы (нарушать нельзя)
 
@@ -31,15 +31,18 @@
 ```
 src/
   config.ts        — ВСЕ числа геймплея/физики/FX (типизировано)
+  uiTokens.ts      — токены UI: хит-таргет ≥44px, HUD, z-index, поверхности (синхрон с style.css)
   sim/             — чистая симуляция: types, rng, state, step, loop (fixed step), bot (автопроходилка)
   render/          — Canvas: viewport (целый масштаб + safe-area), atlas (manifest/PNG/JSON), draw, palette
   fx/              — juice: hitStop, screenShake, squashStretch, particles, sfx (WebAudio)
   game.ts          — склейка: кадры ↔ симуляция ↔ FX/звук/хаптики ↔ UI (без игровой логики)
   input.ts         — клавиатура + тач-зоны
+  replay.ts        — кольцевой буфер ввода 15 с + лог ошибок + сериализатор баг-репорта (sim/ не трогает)
   ui.ts            — HTML-оверлеи экранов, body[data-mode] для e2e
   save.ts          — версионированные сейвы + миграции
   platform.ts      — Telegram Mini App / Яндекс Игры / Web
-  debug.ts         — ?debug=1 lil-gui, URL-хуки, window.__GAME__
+  debug.ts         — ?debug=1 lil-gui, Copy Bug/State, URL-хуки, window.__GAME__
+  debugOverlay.ts  — ?grid=1: сетка, safe-area, хитбоксы, тач-зоны, FPS
 tools/art/         — palette.hex, frames/ (исходные PNG-кадры), pack-atlas.mjs, README
 public/assets/     — СОБРАННЫЕ atlas.png + atlas.json + manifest.json
 tests/unit/        — Vitest: sim, детерминизм, бот, fx, сейвы, флаги
@@ -84,12 +87,18 @@ docs/              — ТЗ (GAME_SPEC_TEMPLATE.md → GAME_SPEC.md)
 - ✅ Выход: таблица баланса по уровням в PR.
 
 ### Фаза 3 — Тесты, приёмка, деплой
-- `npm run check` (typecheck + lint + unit + build + e2e) — 100% зелёный.
+- `npm run check` (typecheck + lint + unit + build + budget + e2e) — 100% зелёный.
 - Полный e2e-прогон всей игры, включая повторы: **«прошёл → Заново → прошёл»**.
 - **Visual Diff Gate ДО показа Сергею:** прогон Playwright на `390×844` и `414×896`, сравнение side-by-side и полупрозрачным наложением (overlay diff) с утверждёнными мокапами, ручная сверка глазами каждого экрана. Расхождения правятся до показа — «похожее» не сдаём.
+- **PR Preview URL:** каждый Pull Request получает живую ссылку `https://<owner>.github.io/<repo>/pr-<номер>/` (и быстрый вход `?debug=1&grid=1`). Сергей открывает её на iPhone 11 **до** мержа в `main`.
 - **Скриншоты Сергею на согласование ДО пуша в `main`** (Playwright кладёт их в `test-results/screens/`): что сделано + что предлагаешь. Пушим только после «ок».
 - Деплой: GitHub Pages (автоматически из `main`) → Telegram Mini App (URL Pages в BotFather) → Яндекс Игры (`npm run build && npm run pack:yandex` → загрузить ZIP в консоль разработчика).
 - Обнови ТЗ и запости его последним сообщением.
+
+### Протокол «Микро-правка после теста»
+- **Blast-Radius Lock (блокировка радиуса правки):** при мелких правках после тестирования (отступ, шрифт, хитбокс, параметр `config.ts`) менять **только** названный токен/элемент/параметр. Попутный рефакторинг соседнего кода и стилей запрещён.
+- **Было → Стало → Diff по соседним экранам:** перед показом микро-правки Сергею сравнить «Было / Стало / Pixel-Diff» не только на затронутом экране, но и на соседних состояниях (`title`, `play`, `gameover`), чтобы фикс кнопки X не сломал экран Y. Для проверки на телефоне — PR Preview URL (`?debug=1&grid=1`).
+- **1 баг с теста = 1 регрессионный тест:** любая правка найденного при тестировании бага сопровождается коротким unit- или e2e-тестом, воспроизводящим этот баг.
 
 ## 4. Проактивность
 
@@ -116,7 +125,8 @@ docs/              — ТЗ (GAME_SPEC_TEMPLATE.md → GAME_SPEC.md)
 
 | URL | Что делает |
 |---|---|
-| `?debug=1` | панель lil-gui: все числа `config` + 📋 Copy JSON + сброс |
+| `?debug=1` | панель lil-gui: все числа `config` + 📋 Copy JSON + 📋 Copy Bug / State + сброс + тумблер сетки |
+| `?grid=1` | debug-оверлей: px-сетка, safe-area, хитбоксы, тач-зоны, FPS (`pointer-events: none`) |
 | `?e2e=1` | `window.__GAME__`: `state()`, `press()`, `hold()`, `setBot()`, `kill()`, `config` |
 | `?level=N` | старт с уровня/сложности N |
 | `?speed=X` | ускорение времени (0.1–16) |
@@ -129,6 +139,7 @@ docs/              — ТЗ (GAME_SPEC_TEMPLATE.md → GAME_SPEC.md)
 - [ ] `npm run check` зелёный локально и в CI
 - [ ] Новые числа — в `config.ts`; новые модули < 400 строк
 - [ ] Есть тест на новую логику (unit) и/или e2e-шаг
+- [ ] 1 баг с теста = 1 регрессионный тест (unit или e2e), воспроизводящий этот баг
 - [ ] Проверено на 414×896 и 390×844, safe-area не перекрывает UI
 - [ ] Пройден Visual Diff Gate (side-by-side + overlay diff с утверждёнными мокапами, каждый экран сверен глазами; нет расхождений по геометрии, отступам, типографике и спрайтам)
 - [ ] Скриншоты отправлены Сергею и одобрены ДО пуша в `main`

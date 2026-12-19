@@ -7,9 +7,14 @@ const channel = process.env.PW_CHANNEL;
 
 const mobile = {
   ...devices['iPhone 11'],
-  // iPhone-профиль по умолчанию тянет WebKit; гоняем мобильную эмуляцию в Chromium
+  // iPhone-профиль по умолчанию тянет WebKit; два Chromium-проекта оставляем как были
   defaultBrowserType: 'chromium' as const,
   ...(channel ? { channel } : {}),
+};
+
+const webkitMobile = {
+  ...devices['iPhone 13'],
+  defaultBrowserType: 'webkit' as const,
 };
 
 export default defineConfig({
@@ -24,6 +29,7 @@ export default defineConfig({
   projects: [
     { name: 'iphone11-414x896', use: { ...mobile, viewport: { width: 414, height: 896 }, deviceScaleFactor: 2 } },
     { name: 'iphone-390x844', use: { ...mobile, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 } },
+    { name: 'iphone13-webkit-390x844', use: { ...webkitMobile, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 } },
   ],
   ...(external
     ? {}
