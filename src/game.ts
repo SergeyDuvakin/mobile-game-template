@@ -7,6 +7,7 @@ import type { Atlas } from './render/atlas';
 import { drawScene } from './render/draw';
 import { PALETTE } from './render/palette';
 import { applyViewport, computeViewport } from './render/viewport';
+import { buildBugReport, InputReplay, readSafeArea, runtimeErrors, type BugReport } from './replay';
 import { defaultSave, parseSave, SAVE_KEY, serializeSave, type SaveData } from './save';
 import { botInput, createSim, FixedStepLoop, forceGameOver, snapshot, step, type SimEvent, type SimState } from './sim';
 import { Ui } from './ui';
@@ -36,6 +37,11 @@ export class Game {
   private bot: boolean;
   private last = 0;
   private time = 0;
+  private fps = 0;
+  private fpsFrames = 0;
+  private fpsWindowStart = 0;
+  readonly replay: InputReplay;
+  readonly canvasEl: HTMLCanvasElement;
 
   constructor(private readonly o: GameOptions) {
     const seed = o.flags.seed ?? Date.now() >>> 0;
@@ -46,8 +52,10 @@ export class Game {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D недоступен');
     this.canvas = canvas;
+    this.canvasEl = canvas;
     this.ctx = ctx;
     this.bot = o.flags.bot;
+    this.replay = new InputReplay(Math.max(1, Math.round(o.cfg.debug.replaySeconds * o.cfg.sim.hz)));
     this.input = new Input(canvas, window);
     this.ui = new Ui(document, {
       onPlay: () => this.input.press('start'),
@@ -123,14 +131,45 @@ export class Game {
     this.shake.update(dt, cfg.fx.shakeDecay, cfg.fx.shakeMaxOffset);
     this.squash.update(dt, cfg.fx.springStiffness, cfg.fx.springDamping);
     this.particles.update(dt, cfg.fx.particleGravity);
+    this.sampleFps(now, cfg.debug.fpsWindowMs);
+    const drawTime = this.o.flags.e2e ? 0 : this.time;
     drawScene(this.ctx, this.sim, cfg, {
       shakeX: this.shake.x,
       shakeY: this.shake.y,
       heroScaleX: this.squash.scaleX,
       heroScaleY: this.squash.scaleY,
       particles: this.particles,
-    }, this.o.atlas, this.time);
+    }, this.o.atlas, drawTime);
     requestAnimationFrame((t) => this.frame(t));
+  }
+
+  getFps(): number {
+    return this.fps;
+  }
+
+  makeBugReport(): BugReport {
+    return buildBugReport({
+      version: this.o.version,
+      seed: this.sim.seed,
+      tick: this.sim.tick,
+      mode: this.sim.mode,
+      viewport: { innerWidth: window.innerWidth, innerHeight: window.innerHeight, dpr: window.devicePixelRatio || 1 },
+      safeArea: readSafeArea(document),
+      config: this.o.cfg,
+      errors: runtimeErrors.list(),
+      frames: this.replay.frames(),
+    });
+  }
+
+  private sampleFps(now: number, windowMs: number): void {
+    if (!this.fpsWindowStart) this.fpsWindowStart = now;
+    this.fpsFrames++;
+    const elapsed = now - this.fpsWindowStart;
+    if (elapsed >= windowMs) {
+      this.fps = (this.fpsFrames * 1000) / elapsed;
+      this.fpsFrames = 0;
+      this.fpsWindowStart = now;
+    }
   }
 
   private tick(): void {
@@ -140,6 +179,7 @@ export class Game {
     const input = auto ? { ...auto, start: auto.start || human.start } : human;
     const prevMode = this.sim.mode;
     step(this.sim, input, this.o.cfg);
+    this.replay.push(this.sim.tick, input);
     this.handleEvents(this.sim.events);
     if (prevMode !== this.sim.mode) this.ui.sync(this.sim, this.save);
     if (this.sim.mode === 'gameover' && this.sim.modeTick === this.o.cfg.rules.restartDelayTicks) this.ui.setRestartEnabled(true);

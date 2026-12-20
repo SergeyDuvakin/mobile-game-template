@@ -26,11 +26,11 @@ describe('сохранения', () => {
 
 describe('URL-флаги', () => {
   it('дефолты', () => {
-    expect(parseUrlFlags('')).toEqual({ debug: false, e2e: false, bot: false, level: 1, speed: 1, seed: null, platform: null });
+    expect(parseUrlFlags('')).toEqual({ debug: false, grid: false, e2e: false, bot: false, level: 1, speed: 1, seed: null, platform: null });
   });
   it('парсит и клэмпит', () => {
-    const f = parseUrlFlags('?debug=1&e2e=1&bot=1&level=500&speed=100&seed=42&platform=yandex');
-    expect(f).toEqual({ debug: true, e2e: true, bot: true, level: 99, speed: 16, seed: 42, platform: 'yandex' });
+    const f = parseUrlFlags('?debug=1&grid=1&e2e=1&bot=1&level=500&speed=100&seed=42&platform=yandex');
+    expect(f).toEqual({ debug: true, grid: true, e2e: true, bot: true, level: 99, speed: 16, seed: 42, platform: 'yandex' });
   });
 });
 

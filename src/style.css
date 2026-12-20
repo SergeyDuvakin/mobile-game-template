@@ -1,9 +1,26 @@
+/* Значения дублируют src/uiTokens.ts; applyUiTokens() выставляет те же CSS-переменные на :root. */
 :root {
   --bg: #1a1c2c;
   --panel: rgba(26, 28, 44, 0.86);
   --text: #f4f4f4;
   --accent: #ffcd75;
   --accent-dark: #ef7d57;
+  --screen-scrim: rgba(26, 28, 44, 0.55);
+  --min-hit: 44px;
+  --z-screen: 2;
+  --z-hud: 3;
+  --z-overlay: 4;
+  --title-size: 32px;
+  --hint-size: 12px;
+  --btn-size: 20px;
+  --icon-size: 20px;
+  --screen-pad: 24px;
+  --screen-gap: 12px;
+  --hud-inset: 8px;
+  --btn-min-w: 180px;
+  --btn-min-h: 52px;
+  --icon-radius: 8px;
+  --btn-radius: 10px;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -38,45 +55,47 @@ html, body {
 }
 #hud {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 8px);
-  right: calc(env(safe-area-inset-right) + 8px);
-  z-index: 3;
+  top: calc(env(safe-area-inset-top) + var(--hud-inset));
+  right: calc(env(safe-area-inset-right) + var(--hud-inset));
+  z-index: var(--z-hud);
 }
 .icon-btn {
-  font-size: 20px;
-  width: 44px;
-  height: 44px;
+  font-size: var(--icon-size);
+  width: var(--min-hit);
+  height: var(--min-hit);
+  min-width: var(--min-hit);
+  min-height: var(--min-hit);
   border: 2px solid var(--text);
-  border-radius: 8px;
+  border-radius: var(--icon-radius);
   background: var(--panel);
   color: var(--text);
 }
 .screen {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: var(--z-screen);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 24px;
+  gap: var(--screen-gap);
+  padding: var(--screen-pad);
   text-align: center;
-  background: rgba(26, 28, 44, 0.55);
+  background: var(--screen-scrim);
 }
-.screen h1, .screen h2 { margin: 0; font-size: 32px; letter-spacing: 1px; text-shadow: 3px 3px 0 #000; }
+.screen h1, .screen h2 { margin: 0; font-size: var(--title-size); letter-spacing: 1px; text-shadow: 3px 3px 0 #000; }
 .screen p { margin: 0; text-shadow: 2px 2px 0 #000; }
-.hint { opacity: 0.8; font-size: 12px; line-height: 1.6; }
+.hint { opacity: 0.8; font-size: var(--hint-size); line-height: 1.6; }
 .btn {
-  min-width: 180px;
-  min-height: 52px;
+  min-width: var(--btn-min-w);
+  min-height: var(--btn-min-h);
   font: inherit;
-  font-size: 20px;
+  font-size: var(--btn-size);
   font-weight: bold;
-  color: #1a1c2c;
+  color: var(--bg);
   background: var(--accent);
-  border: 3px solid #1a1c2c;
-  border-radius: 10px;
+  border: 3px solid var(--bg);
+  border-radius: var(--btn-radius);
   box-shadow: 0 5px 0 var(--accent-dark);
   transition: transform 60ms ease-out, box-shadow 60ms ease-out;
 }
